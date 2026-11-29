@@ -14,7 +14,7 @@ const centerLinks: { href: string; label: string; external?: boolean }[][] = [
     { href: "/talent", label: "Talent" },
     { href: "/about", label: "About" },
     {
-      href: "https://www.instagram.com/by.blanked/",
+      href: "https://www.instagram.com/blanked.melbourne/",
       label: "Instagram",
       external: true,
     },

@@ -63,7 +63,7 @@ export default function AboutPage() {
             <div>
               <p className={label}>Socials</p>
               <a
-                href="https://www.instagram.com/by.blanked/"
+                href="https://www.instagram.com/blanked.melbourne/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 block text-xl font-bold tracking-tight transition-colors hover:text-accent sm:text-2xl"
