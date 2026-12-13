@@ -52,7 +52,7 @@ export default async function TalentPage() {
         <div className="flex flex-col gap-6 lg:sticky lg:top-32 lg:self-start lg:pl-10">
           <p className={label}>Who we work with</p>
           <p className={bodyText}>
-            Blanked works with an ever-growing community of chefs,
+            Blanked works with an ever-growing community of talent. Chefs,
             food brands, and supper club hosts who&rsquo;d rather cook than
             chase landlords. Some are testing a concept for the first time.
             Others are running residencies. And the rest are somewhere in
@@ -63,11 +63,17 @@ export default async function TalentPage() {
             to see exactly who they&rsquo;re letting into their space, and
             what they&rsquo;ve done before.
           </p>
+          <a
+            href="#community"
+            className="mt-4 inline-flex w-fit bg-[#442220] px-10 py-4 text-sm font-semibold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+          >
+            The community
+          </a>
         </div>
       </section>
 
       {/* Editorial index with a sticky preview on desktop */}
-      <section className="mt-40 px-[9px]">
+      <section id="community" className="mt-40 scroll-mt-28 px-[9px]">
         <p className={label}>The community</p>
         <div className="mt-6">
           <TalentIndex chefs={chefs} />

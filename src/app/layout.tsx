@@ -25,7 +25,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} h-full`}>
+    <html
+      lang="en"
+      className={`${dmSans.variable} h-full scroll-smooth`}
+      data-scroll-behavior="smooth"
+    >
       <head>
         <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
       </head>
