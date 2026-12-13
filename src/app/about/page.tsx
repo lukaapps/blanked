@@ -15,6 +15,31 @@ const statement =
   "font-bold tracking-tight leading-[1.1] text-3xl sm:text-4xl lg:text-5xl";
 const bodyText = "text-base font-light leading-relaxed text-ink/70";
 
+const whoWeWorkWith = [
+  {
+    title: "Talent",
+    items: [
+      "Chefs",
+      "Supper clubs",
+      "Food and drink brands",
+      "Producers",
+      "Suppliers",
+      "Retailers",
+    ],
+  },
+  {
+    title: "Venues",
+    items: [
+      "Cafes",
+      "Restaurants",
+      "Event spaces",
+      "Markets",
+      "Dark kitchens",
+      "Bars",
+    ],
+  },
+];
+
 export default function AboutPage() {
   return (
     <div className="pb-24">
@@ -78,26 +103,37 @@ export default function AboutPage() {
       {/* Statement after the pinned block */}
       <section className="mt-40 px-[9px]">
         <p className={label}>Why now</p>
-        <p className={`mt-6 max-w-6xl ${statement}`}>
-          <Stops>Every pop-up in this city has been built on Instagram DMs and word of mouth.</Stops>
+        <p className={`mt-6 ${statement}`}>
+          <Stops>Blanked has been years in the making: a platform that gives hospitality talent the tools to trade independently, gives venues a simple way to activate their space, and gives Melbourne somewhere to find out what’s on.</Stops>
         </p>
       </section>
 
-      {/* Closing paragraph, offset to the right on desktop */}
+      {/* Working with: talent and venues, offset to the right on desktop */}
       <section className="mt-40 px-[9px] lg:flex lg:justify-end">
-        <div className="flex flex-col gap-6 lg:w-1/2 lg:pl-10">
-          <p className={label}>What&rsquo;s next</p>
-          <p className={bodyText}>
-            Blanked is what comes next. A platform that gives hospitality
-            talent the tools to trade independently, gives venues a simple way
-            to activate their space, and gives Melbourne somewhere to find out
-            what&rsquo;s on and get a seat at it.
-          </p>
+        <div className="lg:w-1/2 lg:pl-10">
+          <p className="text-sm font-semibold text-ink">Working with</p>
+          <div className="mt-6 grid gap-y-10 sm:grid-cols-2 sm:gap-x-[9px]">
+            {whoWeWorkWith.map((group) => (
+              <div key={group.title}>
+                <p className={label}>{group.title}</p>
+                <ul className="mt-3">
+                  {group.items.map((item) => (
+                    <li
+                      key={item}
+                      className="text-2xl font-bold leading-[1.1] tracking-tight sm:text-3xl"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Closing tagline */}
-      <section className="mt-40 flex flex-col items-start gap-8 px-[9px]">
+      {/* Closing tagline, ruled off above to match the footer line below */}
+      <section className="mt-40 flex flex-col items-start gap-8 border-t border-divider px-[9px] pt-24">
         <p className={`max-w-6xl ${statement}`}>
           <Stops>The city has space. Let’s use it.</Stops>
         </p>
