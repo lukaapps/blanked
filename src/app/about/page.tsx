@@ -108,11 +108,11 @@ export default function AboutPage() {
         </p>
       </section>
 
-      {/* Working with: talent and venues, offset to the right on desktop */}
-      <section className="mt-40 px-[9px] lg:flex lg:justify-end">
-        <div className="lg:w-1/2 lg:pl-10">
+      {/* Working with: talent and venues, centred on the page on desktop */}
+      <section className="mt-40 px-[9px] lg:flex lg:justify-center">
+        <div>
           <p className="text-sm font-semibold text-ink">Working with</p>
-          <div className="mt-6 grid gap-y-10 sm:grid-cols-2 sm:gap-x-[9px]">
+          <div className="mt-6 grid gap-y-10 sm:grid-cols-2 sm:gap-x-[9px] lg:grid-cols-[auto_auto] lg:gap-x-32">
             {whoWeWorkWith.map((group) => (
               <div key={group.title}>
                 <p className={label}>{group.title}</p>
