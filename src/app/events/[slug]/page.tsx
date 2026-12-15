@@ -54,7 +54,7 @@ export default async function EventDetailPage({
 
   return (
     <div className="pb-24">
-      <div className="relative mx-[9px] mt-[9px]">
+      <div className="relative">
         <BackButton
           fallbackHref="/events"
           ariaLabel="Back to all events"
@@ -82,7 +82,7 @@ export default async function EventDetailPage({
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 px-[9px] pt-6 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-divider px-[9px] py-6 sm:grid-cols-4">
         <div>
           <dt className="text-sm text-ink/40">Date</dt>
           <dd className="mt-0.5 text-sm">{formatDate(event.date)}</dd>
@@ -188,7 +188,7 @@ export default async function EventDetailPage({
         )}
       </section>
 
-      <div className="relative mx-[9px] mt-24 aspect-[16/9] overflow-hidden bg-divider">
+      <div className="relative mt-24 aspect-[16/9] overflow-hidden bg-divider">
         <Image
           src="/images/space-night-terrace.jpg?v=3"
           alt=""
