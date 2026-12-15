@@ -60,13 +60,23 @@ export type Event = {
   ticketUrl: string;
 };
 
+// Full-bleed image at the top of a talent profile. "photo" fills the frame and
+// can be a dish or a portrait; "logo" sits whole and centred on white.
+export type TalentHero = {
+  src: string;
+  kind?: "photo" | "logo"; // defaults to "photo"
+  crop?: string; // Tailwind object-position class, e.g. "object-[50%_20%]"
+};
+
 export type Chef = {
   slug: string;
   name: string;
   role: string;
   bio: string;
   quote: string;
-  portrait: string;
+  portrait: string; // 3:4
+  hero?: TalentHero; // falls back to the first gallery photo, then the portrait
+  gallery?: string[]; // food photography, in display order
   instagram: string;
   spaceTypePreferences: string[];
   locationPreferences: string[];
