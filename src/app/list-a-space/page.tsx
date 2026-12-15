@@ -197,8 +197,8 @@ export default function ListASpacePage() {
         </div>
       </div>
 
-      {/* Full-width tagline: the type itself is the texture */}
-      <div className="px-[27px] pb-24">
+      {/* Full-width tagline, ruled above and below: the type itself is the texture */}
+      <div className="border-y border-divider px-[27px] py-24">
         <p className="text-center text-[12vw] font-bold leading-[1.05] tracking-tight lg:whitespace-nowrap lg:text-[5.6vw]">
           <Stops>The city has space. Let’s use it.</Stops>
         </p>
