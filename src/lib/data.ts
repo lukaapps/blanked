@@ -64,6 +64,9 @@ function mapSpace(row: SpaceRow, reviews: ReviewRow[]): Space {
 }
 
 function mapChef(row: ChefProfileRow): Chef {
+  // chef_profiles has no hero or gallery columns yet, so profile photography
+  // comes from the local talent data, matched by slug.
+  const local = mockChefs.find((c) => c.slug === row.slug);
   return {
     slug: row.slug,
     name: row.name,
@@ -71,6 +74,8 @@ function mapChef(row: ChefProfileRow): Chef {
     bio: row.bio ?? "",
     quote: row.quote ?? "",
     portrait: row.portrait_url ?? "",
+    hero: local?.hero,
+    gallery: local?.gallery,
     instagram: row.instagram ?? "https://instagram.com",
     spaceTypePreferences: row.space_type_preferences,
     locationPreferences: row.location_preferences,
