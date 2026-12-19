@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { talentPhotoUrl } from "@/lib/talent-photos";
 import type { Chef, Event, EventStatus, Review, Space } from "@/lib/types";
 import type {
   ChefProfileRow,
@@ -63,9 +64,15 @@ function mapSpace(row: SpaceRow, reviews: ReviewRow[]): Space {
   };
 }
 
+const heroCrop = {
+  top: "object-top",
+  center: "object-center",
+  bottom: "object-bottom",
+};
+
 function mapChef(row: ChefProfileRow): Chef {
-  // chef_profiles has no hero or gallery columns yet, so profile photography
-  // comes from the local talent data, matched by slug.
+  // Placeholder people have no photos in the database, so theirs come from the
+  // local talent data, matched by slug.
   const local = mockChefs.find((c) => c.slug === row.slug);
   return {
     slug: row.slug,
@@ -73,9 +80,17 @@ function mapChef(row: ChefProfileRow): Chef {
     role: row.role ?? "",
     bio: row.bio ?? "",
     quote: row.quote ?? "",
-    portrait: row.portrait_url ?? "",
-    hero: local?.hero,
-    gallery: local?.gallery,
+    portrait: talentPhotoUrl(row.portrait_url),
+    hero: row.hero_image
+      ? {
+          src: talentPhotoUrl(row.hero_image),
+          kind: row.hero_kind,
+          crop: heroCrop[row.hero_focus ?? "center"],
+        }
+      : local?.hero,
+    gallery: row.gallery?.length
+      ? row.gallery.map(talentPhotoUrl)
+      : local?.gallery,
     instagram: row.instagram ?? "https://instagram.com",
     spaceTypePreferences: row.space_type_preferences,
     locationPreferences: row.location_preferences,

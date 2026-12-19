@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// Uploaded photos (talent, space listings) are served from Supabase storage.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 const nextConfig: NextConfig = {
   images: {
     localPatterns: [
@@ -25,6 +28,9 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      ...(supabaseUrl
+        ? [new URL("/storage/v1/object/public/**", supabaseUrl)]
+        : []),
     ],
   },
 };

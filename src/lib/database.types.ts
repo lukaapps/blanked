@@ -57,6 +57,11 @@ export type ChefProfileRow = {
   bio: string | null;
   quote: string | null;
   portrait_url: string | null;
+  // Added in 0008; absent until that migration has been run.
+  hero_image?: string | null;
+  hero_kind?: "photo" | "logo";
+  hero_focus?: "top" | "center" | "bottom";
+  gallery?: string[];
   instagram: string | null;
   space_type_preferences: string[];
   location_preferences: string[];
