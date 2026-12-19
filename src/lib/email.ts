@@ -93,7 +93,7 @@ export async function sendAdminNotification(
 
   return resend().emails.send({
     from: "jamie@blanked.melbourne",
-    to: process.env.ADMIN_EMAIL || contactEmail,
+    to: contactEmail,
     subject: `🎉 New Signup: ${name} (${typeLabel})`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">

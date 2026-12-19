@@ -164,7 +164,9 @@ export function EventsClient({
         </h2>
         {filtered.length === 0 ? (
           <p className="mt-6 text-sm text-ink/50">
-            No events in this window yet — check back soon.
+            {events.length === 0
+              ? "Next events coming soon."
+              : "No events in this window yet — check back soon."}
           </p>
         ) : (
           <div className="-mx-[3px] mt-6 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-4">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TalentIndex } from "@/components/talent-index";
 import { Stops } from "@/components/brand-stop";
 import { getChefs } from "@/lib/data";
+import { heroImages } from "@/lib/mock-data";
 
 export const metadata = {
   title: "Talent | Blanked",
@@ -33,6 +34,18 @@ export default async function TalentPage() {
       {/* Portraits scroll on the left while the copy pins on the right */}
       <section className="mt-16 grid gap-y-10 px-[9px] lg:mt-24 lg:grid-cols-2 lg:gap-x-[9px]">
         <div className="flex flex-col gap-[9px]">
+          {/* Holds the column until there are featured people to show */}
+          {featured.length === 0 && (
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-divider">
+              <Image
+                src={heroImages[1].src}
+                alt=""
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+          )}
           {featured.map((chef) => (
             <div
               key={chef.slug}
@@ -76,7 +89,13 @@ export default async function TalentPage() {
       <section id="community" className="mt-40 scroll-mt-28 px-[9px]">
         <p className={label}>The community</p>
         <div className="mt-6">
-          <TalentIndex chefs={chefs} />
+          {chefs.length > 0 ? (
+            <TalentIndex chefs={chefs} />
+          ) : (
+            <p className="border-y border-divider py-7 text-3xl font-bold tracking-tight sm:text-5xl">
+              <Stops>First profiles coming soon.</Stops>
+            </p>
+          )}
         </div>
       </section>
 

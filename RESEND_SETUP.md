@@ -29,8 +29,6 @@ SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
 
 # New for Resend
 RESEND_API_KEY=re_xxxxxxxxxxxxx
-ADMIN_EMAIL=admin@blanked.com
-SUPABASE_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxx (generate a random string)
 NEXT_PUBLIC_SITE_URL=http://localhost:3000 (or your production URL)
 ```
 
@@ -43,7 +41,7 @@ Emails are sent directly from the signup endpoint when a user creates an account
 The signup flow:
 1. User submits form → Supabase creates account
 2. Signup page sends confirmation email via `/api/auth/signup`
-3. Signup page sends admin notification via `/api/email/admin-notification`
+3. The same endpoint sends the signup alert to the address in `src/lib/contact.ts`
 4. User sees "Check your email" message
 
 All handled automatically. Nice and clean!
@@ -57,7 +55,7 @@ All handled automatically. Nice and clean!
 3. Click "Create Account"
 4. Check:
    - ✅ Your inbox for confirmation email from Resend
-   - ✅ Admin inbox (admin@blanked.com) for signup notification
+   - ✅ Admin inbox (`src/lib/contact.ts`) for signup notification
    - ✅ Console/logs for any errors
 
 ---
@@ -70,7 +68,7 @@ All handled automatically. Nice and clean!
 - Contains: Confirmation link + instructions
 
 ### Admin Notification
-- Sent to: `ADMIN_EMAIL` env var
+- Sent to: the address in `src/lib/contact.ts`
 - From: noreply@blanked.com
 - Contains: User name, type (chef/landlord/customer), email, business name, phone, address
 
@@ -103,7 +101,6 @@ All handled automatically. Nice and clean!
 
 ### Webhook not firing
 - Check Supabase Webhooks logs in dashboard
-- Verify URL is correct: `http://localhost:3000/api/webhooks/auth`
 - For local testing, use ngrok to expose to internet
 
 ### Emails not arriving
@@ -113,7 +110,7 @@ All handled automatically. Nice and clean!
 - On free tier, some providers may rate-limit Resend
 
 ### Admin not getting notifications
-- Check `ADMIN_EMAIL` env var is set
+- Check the address in `src/lib/contact.ts`
 - Verify email address is correct
 - Check Resend logs for failures
 
@@ -122,7 +119,6 @@ All handled automatically. Nice and clean!
 ## Files Modified
 
 - `src/lib/email.ts` — Email sending functions
-- `src/app/api/webhooks/auth/route.ts` — Webhook handler
 - `.env.local.example` — New env vars documented
 - `src/app/signup/page.tsx` — (Already updated to remove photo uploads)
 
