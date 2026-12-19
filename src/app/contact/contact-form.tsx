@@ -5,7 +5,7 @@ import { contactEmail } from "@/lib/contact";
 import { sendMessage } from "./actions";
 
 export function ContactForm({ subject = "" }: { subject?: string }) {
-  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "failed" | "too-many">("idle");
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -22,9 +22,12 @@ export function ContactForm({ subject = "" }: { subject?: string }) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
-    const { ok } = await sendMessage(form).catch(() => ({ ok: false }));
+    const { ok, tooMany } = await sendMessage(form).catch(() => ({
+      ok: false,
+      tooMany: false,
+    }));
     if (ok) setSubmitted(true);
-    else setStatus("failed");
+    else setStatus(tooMany ? "too-many" : "failed");
   }
 
   if (submitted) {
@@ -107,9 +110,11 @@ export function ContactForm({ subject = "" }: { subject?: string }) {
         aria-hidden="true"
         className="hidden"
       />
-      {status === "failed" && (
+      {(status === "failed" || status === "too-many") && (
         <p role="alert" className="text-sm">
-          That didn&rsquo;t send. Please try again, or email us at{" "}
+          {status === "too-many"
+            ? "You’ve sent a few messages already. Please try again in 15 minutes, or email us at "
+            : "That didn’t send. Please try again, or email us at "}
           <a href={`mailto:${contactEmail}`} className="underline hover:text-accent">
             {contactEmail}
           </a>

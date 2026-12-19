@@ -1,12 +1,14 @@
 "use server";
 
+import { headers } from "next/headers";
 import { sendContactMessage } from "@/lib/email";
+import { visitorIp, withinLimit } from "@/lib/rate-limit";
 
 const limits = { name: 100, email: 200, phone: 40, subject: 150, message: 5000 };
 
 export type ContactMessage = Record<keyof typeof limits | "website", string>;
 
-export async function sendMessage(input: ContactMessage): Promise<{ ok: boolean }> {
+export async function sendMessage(input: ContactMessage): Promise<{ ok: boolean; tooMany?: boolean }> {
   // People never see the "website" box, so anything filling it in is a bot.
   if (input?.website) return { ok: true };
 
@@ -29,6 +31,9 @@ export async function sendMessage(input: ContactMessage): Promise<{ ok: boolean 
     !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(message.email)
   )
     return { ok: false };
+
+  if (!(await withinLimit("contact-ip", visitorIp(await headers()))))
+    return { ok: false, tooMany: true };
 
   try {
     await sendContactMessage(message);

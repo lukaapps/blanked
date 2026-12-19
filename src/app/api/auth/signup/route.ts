@@ -1,5 +1,6 @@
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { sendConfirmationEmail, sendAdminNotification } from "@/lib/email";
+import { visitorIp, withinLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
@@ -23,6 +24,25 @@ export async function POST(req: Request) {
       return Response.json(
         { error: "Missing required fields" },
         { status: 400 }
+      );
+    }
+
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      name.length > 100 ||
+      !["chef", "landlord", "customer"].includes(accountType)
+    ) {
+      return Response.json(
+        { error: "Please check your details and try again." },
+        { status: 400 }
+      );
+    }
+
+    if (!(await withinLimit("signup-ip", visitorIp(req.headers)))) {
+      return Response.json(
+        { error: "Too many signups from here. Please try again in an hour." },
+        { status: 429 }
       );
     }
 

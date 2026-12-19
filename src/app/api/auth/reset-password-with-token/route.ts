@@ -46,9 +46,24 @@ export async function POST(req: Request) {
       );
     }
 
-    // Get the user by email
-    const { data: { users }, error: userError } = await supabase.auth.admin.listUsers();
-    const user = users?.find(u => u.email === resetTokenRecord.email);
+    // Use the link up before changing anything, so it can only ever work once.
+    // Any other outstanding links for this person stop working too.
+    const { data: used, error: useError } = await supabase
+      .from("password_reset_tokens")
+      .delete()
+      .eq("email", resetTokenRecord.email)
+      .select("token");
+    if (useError) throw new Error(useError.message);
+    if (!used.some((row) => row.token === tokenHash)) {
+      return Response.json({ error: "Invalid reset token" }, { status: 400 });
+    }
+
+    const { data: user, error: userError } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("email", resetTokenRecord.email.trim().toLowerCase())
+      .maybeSingle();
+    if (userError) throw new Error(userError.message);
 
     if (!user) {
       return Response.json(
@@ -69,12 +84,6 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-
-    // Delete the used token
-    await supabase
-      .from("password_reset_tokens")
-      .delete()
-      .eq("token", token);
 
     return Response.json({ success: true, message: "Password updated successfully" });
   } catch (error) {

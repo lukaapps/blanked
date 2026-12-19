@@ -46,3 +46,6 @@ next-env.d.ts
 # talent profiles in progress (people's details and photos)
 /public/talent-preview/
 /talent-inbox/
+
+# Local copies of deleted data
+/backups/
