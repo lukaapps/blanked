@@ -2,7 +2,7 @@
 
 import { sendContactMessage } from "@/lib/email";
 
-const limits = { name: 100, email: 200, phone: 40, about: 100, message: 5000 };
+const limits = { name: 100, email: 200, phone: 40, subject: 150, message: 5000 };
 
 export type ContactMessage = Record<keyof typeof limits | "website", string>;
 
@@ -19,11 +19,12 @@ export async function sendMessage(input: ContactMessage): Promise<{ ok: boolean 
     name: field("name"),
     email: field("email"),
     phone: field("phone"),
-    about: field("about"),
+    subject: field("subject"),
     message: field("message"),
   };
   if (
     !message.name ||
+    !message.subject ||
     !message.message ||
     !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(message.email)
   )

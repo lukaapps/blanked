@@ -4,7 +4,7 @@ import { useState } from "react";
 import { contactEmail } from "@/lib/contact";
 import { sendMessage } from "./actions";
 
-export function ContactForm({ about = "" }: { about?: string }) {
+export function ContactForm({ subject = "" }: { subject?: string }) {
   const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -12,7 +12,7 @@ export function ContactForm({ about = "" }: { about?: string }) {
     email: "",
     phone: "",
     message: "",
-    about,
+    subject,
     website: "",
   });
 
@@ -42,16 +42,6 @@ export function ContactForm({ about = "" }: { about?: string }) {
 
   return (
     <form onSubmit={handleSubmit} className="mt-10 flex flex-col gap-6">
-      {about && (
-        <Field label="Who it's about">
-          <input
-            value={form.about}
-            onChange={(e) => update("about", e.target.value)}
-            maxLength={100}
-            className="input bg-white"
-          />
-        </Field>
-      )}
       <Field label="Name">
         <input
           value={form.name}
@@ -84,6 +74,16 @@ export function ContactForm({ about = "" }: { about?: string }) {
           autoComplete="tel"
           maxLength={40}
           className="input bg-white"
+        />
+      </Field>
+      <Field label="Subject">
+        <input
+          value={form.subject}
+          onChange={(e) => update("subject", e.target.value)}
+          placeholder="What's it about?"
+          maxLength={150}
+          className="input bg-white"
+          required
         />
       </Field>
       <Field label="Message">

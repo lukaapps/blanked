@@ -56,7 +56,10 @@ export default async function ContactPage({
         <h2 className="mt-3 text-3xl font-medium tracking-tight sm:text-4xl">
           Send us a message
         </h2>
-        <ContactForm key={chef?.slug} about={chef?.name} />
+        <ContactForm
+          key={chef?.slug}
+          subject={chef ? `Enquiry about ${chef.name}` : ""}
+        />
       </div>
     </>
   );

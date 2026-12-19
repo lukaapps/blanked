@@ -8,19 +8,16 @@ export async function sendContactMessage(message: {
   name: string;
   email: string;
   phone: string;
-  about: string;
+  subject: string;
   message: string;
 }) {
   const { error } = await resend().emails.send({
     from: "Blanked <jamie@blanked.melbourne>",
     to: contactEmail,
     replyTo: message.email,
-    subject: message.about
-      ? `Enquiry about ${message.about} from ${message.name}`
-      : `Website message from ${message.name}`,
+    subject: message.subject,
     // Plain text, so nothing a visitor types can be treated as HTML.
     text: [
-      message.about && `About: ${message.about}`,
       `Name: ${message.name}`,
       `Email: ${message.email}`,
       message.phone && `Phone: ${message.phone}`,
@@ -96,7 +93,7 @@ export async function sendAdminNotification(
 
   return resend().emails.send({
     from: "jamie@blanked.melbourne",
-    to: process.env.ADMIN_EMAIL || "admin@blanked.com",
+    to: process.env.ADMIN_EMAIL || contactEmail,
     subject: `🎉 New Signup: ${name} (${typeLabel})`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">

@@ -42,7 +42,7 @@ Emails are sent directly from the signup endpoint when a user creates an account
 
 The signup flow:
 1. User submits form → Supabase creates account
-2. Signup page sends confirmation email via `/api/email/confirmation`
+2. Signup page sends confirmation email via `/api/auth/signup`
 3. Signup page sends admin notification via `/api/email/admin-notification`
 4. User sees "Check your email" message
 
