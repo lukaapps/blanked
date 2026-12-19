@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { ResendConfirmation } from "@/components/resend-confirmation";
 import { australianStates } from "@/lib/mock-data";
 
 type AccountType = "chef" | "landlord" | "customer";
@@ -49,6 +50,7 @@ function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [emailSent, setEmailSent] = useState(true);
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -90,6 +92,7 @@ function SignupForm() {
         return;
       }
 
+      setEmailSent(data.emailSent !== false);
       setSubmitted(true);
     } catch (err) {
       setLoading(false);
@@ -103,15 +106,18 @@ function SignupForm() {
       <div className="mx-auto max-w-md px-[27px] pb-24 pt-32 text-center">
         <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-accent" />
         <h1 className="mt-6 text-4xl font-medium tracking-tight">
-          Check your email
+          {emailSent ? "Check your email" : "Your account is created"}
         </h1>
         <p className="mt-3 text-sm font-semibold text-ink/40">
           One more step
         </p>
         <p className="mt-6 text-base leading-relaxed text-ink/60">
-          We&rsquo;ve sent a confirmation link to{" "}
-          <strong className="text-ink">{email}</strong>. Click it to activate
-          your{" "}
+          {emailSent
+            ? "We’ve sent a confirmation link to "
+            : "We couldn’t send the confirmation link to "}
+          <strong className="text-ink">{email}</strong>.{" "}
+          {emailSent ? "Click it" : "Send it again below, then click it"} to
+          activate your{" "}
           {accountType === "chef"
             ? "Chef"
             : accountType === "landlord"
@@ -120,6 +126,9 @@ function SignupForm() {
           account —
           you&rsquo;ll land straight in your profile.
         </p>
+        <div className="mt-6">
+          <ResendConfirmation email={email} />
+        </div>
       </div>
     );
   }

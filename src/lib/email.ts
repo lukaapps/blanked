@@ -1,5 +1,6 @@
-import { Resend } from "resend";
+import { Resend, type CreateEmailOptions } from "resend";
 import { contactEmail } from "@/lib/contact";
+import { siteUrl } from "@/lib/site-url";
 
 // Anything a visitor typed must go through this before it is put in an email.
 function escapeHtml(value: string) {
@@ -23,6 +24,12 @@ function greetingName(name: string) {
 // Created on use, so pages still load where no key is set (e.g. localhost).
 const resend = () => new Resend(process.env.RESEND_API_KEY);
 
+// Resend reports failures in its result instead of throwing, so check for them.
+async function send(email: CreateEmailOptions) {
+  const { error } = await resend().emails.send(email);
+  if (error) throw new Error(error.message);
+}
+
 export async function sendContactMessage(message: {
   name: string;
   email: string;
@@ -30,7 +37,7 @@ export async function sendContactMessage(message: {
   subject: string;
   message: string;
 }) {
-  const { error } = await resend().emails.send({
+  await send({
     from: "Blanked <jamie@blanked.melbourne>",
     to: contactEmail,
     replyTo: message.email,
@@ -45,8 +52,6 @@ export async function sendContactMessage(message: {
       .filter(Boolean)
       .join("\n"),
   });
-  // Resend reports failures in the result instead of throwing.
-  if (error) throw new Error(error.message);
 }
 
 export async function sendConfirmationEmail(
@@ -54,14 +59,14 @@ export async function sendConfirmationEmail(
   name: string,
   confirmationLink: string
 ) {
-  return resend().emails.send({
+  await send({
     from: "jamie@blanked.melbourne",
     to: email,
     subject: "Confirm your Blanked account",
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto;">
         <h2 style="color: #442220;">Hi ${greetingName(name)}, welcome to Blanked!</h2>
-        <p>Click the button below to confirm your email address and activate your account.</p>
+        <p>Click the button below to confirm your email address and activate your account. The link works once and expires soon, so use it while it's fresh.</p>
         <a href="${escapeHtml(confirmationLink)}" style="display: inline-block; background: #442220; color: white; padding: 12px 30px; text-decoration: none; border-radius: 4px; margin: 20px 0;">
           Confirm Email
         </a>
@@ -80,7 +85,7 @@ export async function sendPasswordResetEmail(
   // Use the reset link directly - callback will redirect to reset-password
   const resetPageUrl = resetLink;
 
-  return resend().emails.send({
+  await send({
     from: "jamie@blanked.melbourne",
     to: email,
     subject: "Reset your Blanked password",
@@ -110,7 +115,7 @@ export async function sendAdminNotification(
 ) {
   const typeLabel = accountType === "chef" ? "Talent/Brand" : accountType === "landlord" ? "Landlord" : "Customer";
 
-  return resend().emails.send({
+  await send({
     from: "jamie@blanked.melbourne",
     to: contactEmail,
     subject: `🎉 New Signup: ${String(name).replace(/\s+/g, " ").slice(0, 100)} (${typeLabel})`,
@@ -128,7 +133,7 @@ export async function sendAdminNotification(
         </div>
 
         <p style="color: #666; font-size: 12px;">
-          <a href="${process.env.NEXT_PUBLIC_SITE_URL}/admin/users" style="color: #442220;">View in admin dashboard</a>
+          <a href="${siteUrl}/admin/users" style="color: #442220;">View in admin dashboard</a>
         </p>
 
         <p style="color: #999; font-size: 12px; margin-top: 30px;">© 2026 Blanked</p>

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { visitorIp, withinLimit } from "@/lib/rate-limit";
+import { siteUrl } from "@/lib/site-url";
 import crypto from "crypto";
 
 export async function POST(req: Request) {
@@ -58,7 +59,6 @@ export async function POST(req: Request) {
     }
 
     // Create reset link
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://blanked.melbourne";
     const resetLink = `${siteUrl}/auth/reset-password?token=${token}`;
 
     // Send via Resend from jamie@blanked.melbourne

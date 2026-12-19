@@ -72,10 +72,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Update the user's password
+    // The link was sent to their inbox, so using it confirms the email too
     const { error: updateError } = await supabase.auth.admin.updateUserById(
       user.id,
-      { password }
+      { password, email_confirm: true }
     );
 
     if (updateError) {

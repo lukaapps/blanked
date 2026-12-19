@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { ResendConfirmation } from "@/components/resend-confirmation";
+import { safePath } from "@/lib/site-url";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextParam = searchParams.get("next");
-  const next = nextParam && nextParam.startsWith("/") ? nextParam : "/";
+  const next = safePath(searchParams.get("next"), "/");
   const confirmError = searchParams.get("error") === "confirm";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -33,7 +35,12 @@ function LoginForm() {
     });
     setLoading(false);
     if (error) {
-      setError(error.message);
+      setUnconfirmed(error.code === "email_not_confirmed");
+      setError(
+        error.code === "email_not_confirmed"
+          ? null // explained in the box above the form
+          : error.message
+      );
       return;
     }
     router.push(next);
@@ -76,11 +83,15 @@ function LoginForm() {
         Welcome back to Blanked
       </p>
 
-      {confirmError && (
-        <p className="mt-6 bg-white p-4 text-sm text-accent">
-          That confirmation link didn&rsquo;t work — it may have expired. Try
-          logging in, or sign up again.
-        </p>
+      {(confirmError || unconfirmed) && (
+        <div className="mt-6 bg-white p-4">
+          <p className="mb-2 text-sm text-accent">
+            {unconfirmed
+              ? "Your email needs confirming before you can log in."
+              : "That confirmation link didn’t work. It may have expired or already been used. Try logging in, or enter your email and get a new one."}
+          </p>
+          <ResendConfirmation email={email} />
+        </div>
       )}
       {resetSent && (
         <p className="mt-6 bg-white p-4 text-sm text-ink/70">

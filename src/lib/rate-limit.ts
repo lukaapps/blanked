@@ -8,6 +8,8 @@ const HOUR = 60 * MINUTE;
 const limits = {
   "contact-ip": [5, 15 * MINUTE],
   "signup-ip": [10, HOUR],
+  "confirm-ip": [10, HOUR],
+  "confirm-email": [3, HOUR],
   "reset-ip": [10, HOUR],
   "reset-email": [3, HOUR],
 } as const;
