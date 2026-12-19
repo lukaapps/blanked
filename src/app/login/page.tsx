@@ -88,7 +88,7 @@ function LoginForm() {
           <p className="mb-2 text-sm text-accent">
             {unconfirmed
               ? "Your email needs confirming before you can log in."
-              : "That confirmation link didn’t work. It may have expired or already been used. Try logging in, or enter your email and get a new one."}
+              : "That link has already been used or has expired. If you've just confirmed, your account is ready, so log in below. If not, enter your email and get a new link."}
           </p>
           <ResendConfirmation email={email} />
         </div>

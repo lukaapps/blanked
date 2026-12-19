@@ -13,7 +13,8 @@ export async function POST(request: Request) {
       type: "email",
     });
     if (error) console.error("Confirmation failed:", error.message);
-    confirmed = !error;
+    // Going back and pressing the button again is fine if they're logged in.
+    confirmed = !error || Boolean((await supabase.auth.getUser()).data.user);
   }
 
   return NextResponse.redirect(
