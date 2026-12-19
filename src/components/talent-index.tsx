@@ -36,14 +36,16 @@ export function TalentIndex({ chefs }: { chefs: Chef[] }) {
       {active && (
         <div className="hidden lg:block lg:sticky lg:top-32 lg:self-start">
           <div className="relative aspect-[4/5] w-full overflow-hidden bg-divider">
-            <Image
-              key={active.slug}
-              src={active.portrait}
-              alt={active.name}
-              fill
-              sizes="50vw"
-              className="object-cover"
-            />
+            {active.portrait && (
+              <Image
+                key={active.slug}
+                src={active.portrait}
+                alt={active.name}
+                fill
+                sizes="50vw"
+                className="object-cover"
+              />
+            )}
           </div>
           <div className="mt-4 flex items-baseline justify-between">
             <p className="text-sm font-bold">{active.name}</p>

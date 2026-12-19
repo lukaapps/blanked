@@ -42,3 +42,7 @@ next-env.d.ts
 
 # keep the env template in the repo
 !.env.local.example
+
+# talent profiles in progress (people's details and photos)
+/public/talent-preview/
+/talent-inbox/

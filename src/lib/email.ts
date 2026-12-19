@@ -1,13 +1,44 @@
 import { Resend } from "resend";
+import { contactEmail } from "@/lib/contact";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Created on use, so pages still load where no key is set (e.g. localhost).
+const resend = () => new Resend(process.env.RESEND_API_KEY);
+
+export async function sendContactMessage(message: {
+  name: string;
+  email: string;
+  phone: string;
+  about: string;
+  message: string;
+}) {
+  const { error } = await resend().emails.send({
+    from: "Blanked <jamie@blanked.melbourne>",
+    to: contactEmail,
+    replyTo: message.email,
+    subject: message.about
+      ? `Enquiry about ${message.about} from ${message.name}`
+      : `Website message from ${message.name}`,
+    // Plain text, so nothing a visitor types can be treated as HTML.
+    text: [
+      message.about && `About: ${message.about}`,
+      `Name: ${message.name}`,
+      `Email: ${message.email}`,
+      message.phone && `Phone: ${message.phone}`,
+      `\n${message.message}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  });
+  // Resend reports failures in the result instead of throwing.
+  if (error) throw new Error(error.message);
+}
 
 export async function sendConfirmationEmail(
   email: string,
   name: string,
   confirmationLink: string
 ) {
-  return resend.emails.send({
+  return resend().emails.send({
     from: "jamie@blanked.melbourne",
     to: email,
     subject: "Confirm your Blanked account",
@@ -33,7 +64,7 @@ export async function sendPasswordResetEmail(
   // Use the reset link directly - callback will redirect to reset-password
   const resetPageUrl = resetLink;
 
-  return resend.emails.send({
+  return resend().emails.send({
     from: "jamie@blanked.melbourne",
     to: email,
     subject: "Reset your Blanked password",
@@ -63,7 +94,7 @@ export async function sendAdminNotification(
 ) {
   const typeLabel = accountType === "chef" ? "Talent/Brand" : accountType === "landlord" ? "Landlord" : "Customer";
 
-  return resend.emails.send({
+  return resend().emails.send({
     from: "jamie@blanked.melbourne",
     to: process.env.ADMIN_EMAIL || "admin@blanked.com",
     subject: `🎉 New Signup: ${name} (${typeLabel})`,

@@ -74,6 +74,9 @@ export type Chef = {
   role: string;
   bio: string;
   quote: string;
+  cuisine?: string;
+  statement?: string; // one short line, shown large on the profile
+  publishedAt?: string; // ISO date the profile went live
   portrait: string; // 3:4
   hero?: TalentHero; // falls back to the first gallery photo, then the portrait
   gallery?: string[]; // food photography, in display order

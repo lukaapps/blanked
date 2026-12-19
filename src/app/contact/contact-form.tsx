@@ -1,22 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import { contactEmail } from "@/lib/contact";
+import { sendMessage } from "./actions";
 
-export function ContactForm() {
+export function ContactForm({ about = "" }: { about?: string }) {
+  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
     message: "",
+    about,
+    website: "",
   });
 
   const update = <K extends keyof typeof form>(key: K, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
+    setStatus("sending");
+    const { ok } = await sendMessage(form).catch(() => ({ ok: false }));
+    if (ok) setSubmitted(true);
+    else setStatus("failed");
   }
 
   if (submitted) {
@@ -34,11 +42,23 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="mt-10 flex flex-col gap-6">
+      {about && (
+        <Field label="Who it's about">
+          <input
+            value={form.about}
+            onChange={(e) => update("about", e.target.value)}
+            maxLength={100}
+            className="input bg-white"
+          />
+        </Field>
+      )}
       <Field label="Name">
         <input
           value={form.name}
           onChange={(e) => update("name", e.target.value)}
           placeholder="Your name"
+          autoComplete="name"
+          maxLength={100}
           className="input bg-white"
           required
         />
@@ -49,6 +69,8 @@ export function ContactForm() {
           value={form.email}
           onChange={(e) => update("email", e.target.value)}
           placeholder="you@email.com"
+          autoComplete="email"
+          maxLength={200}
           className="input bg-white"
           required
         />
@@ -59,6 +81,8 @@ export function ContactForm() {
           value={form.phone}
           onChange={(e) => update("phone", e.target.value)}
           placeholder="04XX XXX XXX"
+          autoComplete="tel"
+          maxLength={40}
           className="input bg-white"
         />
       </Field>
@@ -68,15 +92,36 @@ export function ContactForm() {
           onChange={(e) => update("message", e.target.value)}
           placeholder="How can we help?"
           rows={5}
+          maxLength={5000}
           className="input bg-white"
           required
         />
       </Field>
+      {/* Hidden from people; bots that fill in every box give themselves away */}
+      <input
+        value={form.website}
+        onChange={(e) => update("website", e.target.value)}
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
+      {status === "failed" && (
+        <p role="alert" className="text-sm">
+          That didn&rsquo;t send. Please try again, or email us at{" "}
+          <a href={`mailto:${contactEmail}`} className="underline hover:text-accent">
+            {contactEmail}
+          </a>
+          .
+        </p>
+      )}
       <button
         type="submit"
-        className="bg-[#442220] py-5 text-sm font-semibold uppercase tracking-[0.25em] text-white transition-opacity hover:opacity-90"
+        disabled={status === "sending"}
+        className="disabled:opacity-50 bg-[#442220] py-5 text-sm font-semibold uppercase tracking-[0.25em] text-white transition-opacity hover:opacity-90"
       >
-        Send
+        {status === "sending" ? "Sending" : "Send"}
       </button>
     </form>
   );
@@ -90,11 +135,9 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div>
-      <label className="block text-sm font-semibold text-ink/40">
-        {label}
-      </label>
-      <div className="mt-2">{children}</div>
-    </div>
+    <label className="block">
+      <span className="block text-sm font-semibold text-ink/40">{label}</span>
+      <span className="mt-2 block">{children}</span>
+    </label>
   );
 }

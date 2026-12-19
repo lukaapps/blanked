@@ -64,6 +64,13 @@ function mapSpace(row: SpaceRow, reviews: ReviewRow[]): Space {
   };
 }
 
+// Mock talent, plus any local previews when running the dev server.
+async function localChefs(): Promise<Chef[]> {
+  if (process.env.NODE_ENV !== "development") return mockChefs;
+  const { previewChefs } = await import("@/lib/talent-preview");
+  return [...previewChefs(), ...mockChefs];
+}
+
 const heroCrop = {
   top: "object-top",
   center: "object-center",
@@ -71,8 +78,8 @@ const heroCrop = {
 };
 
 function mapChef(row: ChefProfileRow): Chef {
-  // Placeholder people have no photos in the database, so theirs come from the
-  // local talent data, matched by slug.
+  // Placeholder people have no photos, cuisine or statement in the database, so
+  // theirs come from the local talent data, matched by slug.
   const local = mockChefs.find((c) => c.slug === row.slug);
   return {
     slug: row.slug,
@@ -80,6 +87,9 @@ function mapChef(row: ChefProfileRow): Chef {
     role: row.role ?? "",
     bio: row.bio ?? "",
     quote: row.quote ?? "",
+    cuisine: row.cuisine ?? local?.cuisine,
+    statement: row.statement ?? local?.statement,
+    publishedAt: row.published_at ?? row.created_at,
     portrait: talentPhotoUrl(row.portrait_url),
     hero: row.hero_image
       ? {
@@ -175,7 +185,7 @@ export async function getSpace(slug: string): Promise<Space | null> {
 }
 
 export async function getChefs(): Promise<Chef[]> {
-  if (!isSupabaseConfigured()) return mockChefs;
+  if (!isSupabaseConfigured()) return localChefs();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("chef_profiles")
@@ -192,7 +202,7 @@ export async function getChefs(): Promise<Chef[]> {
 
 export async function getChef(slug: string): Promise<Chef | null> {
   if (!isSupabaseConfigured())
-    return mockChefs.find((c) => c.slug === slug) ?? null;
+    return (await localChefs()).find((c) => c.slug === slug) ?? null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("chef_profiles")

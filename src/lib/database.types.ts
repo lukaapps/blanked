@@ -62,6 +62,10 @@ export type ChefProfileRow = {
   hero_kind?: "photo" | "logo";
   hero_focus?: "top" | "center" | "bottom";
   gallery?: string[];
+  // Added in 0009.
+  cuisine?: string | null;
+  statement?: string | null;
+  published_at?: string | null;
   instagram: string | null;
   space_type_preferences: string[];
   location_preferences: string[];

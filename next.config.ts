@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
         search: "?v=5",
       },
       {
+        // Local talent previews; the folder is never committed.
+        pathname: "/talent-preview/**",
+        search: "",
+      },
+      {
         pathname: "/images/logo-blanked.png",
         search: "?v=1",
       },

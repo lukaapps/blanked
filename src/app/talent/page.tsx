@@ -18,7 +18,7 @@ const bodyText = "text-base font-light leading-relaxed text-ink/70";
 
 export default async function TalentPage() {
   const chefs = await getChefs();
-  const featured = chefs.filter((c) => c.featured).slice(0, 3);
+  const featured = chefs.filter((c) => c.featured && c.portrait).slice(0, 3);
 
   return (
     <div className="pb-24">

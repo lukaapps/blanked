@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getChef } from "@/lib/data";
 import { ContactForm } from "./contact-form";
 
 export const metadata = {
@@ -7,7 +8,15 @@ export const metadata = {
     "Get in touch with the Blanked team — questions about listing a space, booking a pop-up, or anything else.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ talent?: string | string[] }>;
+}) {
+  // "Contact them" on a profile links here with ?talent=their-slug
+  const { talent } = await searchParams;
+  const chef = typeof talent === "string" ? await getChef(talent) : null;
+
   return (
     <>
       <div className="flex min-h-screen flex-col lg:flex-row">
@@ -47,7 +56,7 @@ export default function ContactPage() {
         <h2 className="mt-3 text-3xl font-medium tracking-tight sm:text-4xl">
           Send us a message
         </h2>
-        <ContactForm />
+        <ContactForm key={chef?.slug} about={chef?.name} />
       </div>
     </>
   );

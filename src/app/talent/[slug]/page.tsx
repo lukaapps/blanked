@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getChef, getEvents } from "@/lib/data";
-import { BackButton } from "@/components/back-button";
+import { getChefs, getChef, getEvents } from "@/lib/data";
+import { PhotoStrip } from "@/components/photo-strip";
 import { Stops } from "@/components/brand-stop";
-import type { TalentHero } from "@/lib/types";
+import type { Chef, TalentHero } from "@/lib/types";
 
 export async function generateMetadata({
   params,
@@ -18,25 +18,136 @@ export async function generateMetadata({
   };
 }
 
-const sectionLabel = "text-sm font-semibold text-ink/40";
-const section = "mt-24 px-[9px]";
+const display =
+  "text-[clamp(30px,calc(3.3px+7.13vw),78px)] font-bold leading-[0.9] tracking-[-0.045em]";
+const small = "text-sm font-medium leading-4";
+const inset = "mx-[10.4%] lg:mx-[8.84%]"; // single photos
+const pairInset = "mx-[9px] lg:mx-[8.84%]"; // pairs run wider on phones
 
-// "https://www.instagram.com/some.handle/" -> "@some.handle"
-function instagramHandle(url: string) {
-  const handle = url.match(/instagram\.com\/([^/?#]+)/)?.[1];
-  return handle ? `@${handle}` : "Instagram";
+function melbourneDate(iso: string, options: Intl.DateTimeFormatOptions) {
+  return new Date(iso).toLocaleDateString("en-AU", {
+    timeZone: "Australia/Melbourne",
+    ...options,
+  });
 }
 
-// Gallery rhythm: a pair side by side, then one full-bleed, repeated.
-function galleryRows(photos: string[]) {
-  const rows: string[][] = [];
-  let i = 0;
-  while (i < photos.length) {
-    const size = rows.length % 2 === 0 ? 2 : 1;
-    rows.push(photos.slice(i, i + size));
-    i += size;
-  }
-  return rows;
+const monthYear = (iso: string) =>
+  melbourneDate(iso, { month: "long", year: "numeric" });
+
+// 2026.12.19
+const dotted = (iso: string) =>
+  melbourneDate(iso, { day: "2-digit", month: "2-digit", year: "numeric" })
+    .split("/")
+    .reverse()
+    .join(".");
+
+// Splits the gallery into the page's photo slots. Everything is always shown;
+// with around ten photos every slot is filled.
+function layoutGallery(photos: string[]) {
+  const queue = [...photos];
+  const opener = queue.splice(0, 1);
+  const pair = queue.splice(0, 2);
+  const bleed = queue.splice(0, 1);
+  const strip = queue.length >= 3 ? queue.splice(0, 3) : [];
+  const secondPair = queue.length >= 2 ? queue.splice(0, 2) : [];
+  const wide = queue.splice(0, 1);
+  const rest: string[][] = [];
+  while (queue.length) rest.push(queue.splice(0, rest.length % 2 ? 1 : 2));
+  return { opener, pair, bleed, strip, secondPair, wide, rest };
+}
+
+function Single({
+  photos,
+  className,
+  sizes,
+}: {
+  photos: string[];
+  className: string;
+  sizes: string;
+}) {
+  return photos.map((src) => (
+    <div key={src} className={`relative overflow-hidden bg-divider ${className}`}>
+      <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
+    </div>
+  ));
+}
+
+function Pair({ photos, aspect }: { photos: string[]; aspect: string }) {
+  if (!photos.length) return null;
+  return (
+    <div className={`grid grid-cols-2 gap-[9px] ${pairInset}`}>
+      <Single photos={photos} className={aspect} sizes="(max-width: 1024px) 50vw, 41vw" />
+    </div>
+  );
+}
+
+type CardProps = {
+  heading: string;
+  href: string;
+  image?: string;
+  tags: string[];
+  date: string;
+  name: string;
+  action: string;
+  detail: string;
+  text: string;
+};
+
+function Card(c: CardProps) {
+  return (
+    <div>
+      <p className="text-xs font-medium leading-3 text-ink/45">{c.heading}</p>
+      <Link href={c.href} className="group mt-2 block bg-divider">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-divider">
+          {c.image && (
+            <Image
+              src={c.image}
+              alt=""
+              fill
+              sizes="(max-width: 1024px) 80vw, 41vw"
+              className="object-cover"
+            />
+          )}
+          <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
+            {c.tags.filter(Boolean).map((tag) => (
+              <span key={tag} className={`bg-accent px-1.5 py-0.5 text-ink ${small}`}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div
+          className={`grid grid-cols-2 gap-x-4 gap-y-2 p-2 lg:grid-cols-[1fr_1fr_2fr] ${small}`}
+        >
+          <div>
+            <p className="text-ink/45">{c.date}</p>
+            <p>{c.name}</p>
+          </div>
+          <div>
+            <p className="text-ink/45 transition-colors group-hover:text-accent">
+              ↗ {c.action}
+            </p>
+            <p>{c.detail}</p>
+          </div>
+          <p className="col-span-2 line-clamp-2 lg:col-span-1">{c.text}</p>
+        </div>
+      </Link>
+    </div>
+  );
+}
+
+function profileCard(heading: string, chef: Chef): CardProps {
+  return {
+    heading,
+    href: `/talent/${chef.slug}`,
+    image: chef.hero?.kind === "logo" ? chef.portrait : chef.hero?.src || chef.portrait,
+    tags: [chef.role, chef.cuisine ? `#${chef.cuisine}` : ""],
+    date: chef.publishedAt ? dotted(chef.publishedAt) : "",
+    name: chef.name,
+    action: "See profile",
+    detail: chef.role,
+    text: chef.bio,
+  };
 }
 
 export default async function TalentDetailPage({
@@ -48,180 +159,198 @@ export default async function TalentDetailPage({
   const chef = await getChef(slug);
   if (!chef) notFound();
 
-  const allEvents = await getEvents();
+  const [allEvents, everyone] = await Promise.all([getEvents(), getChefs()]);
   const previousEvents = allEvents.filter((e) => e.chefSlug === chef.slug);
+
+  const index = everyone.findIndex((c) => c.slug === chef.slug);
+  const next = everyone[(index + 1) % everyone.length];
+  const previous = everyone[(index - 1 + everyone.length) % everyone.length];
 
   const heroSrc = chef.hero?.src || chef.gallery?.[0] || chef.portrait;
   const hero: TalentHero = { ...chef.hero, src: heroSrc };
   const isLogo = hero.kind === "logo";
-  const gallery = (chef.gallery ?? []).filter((src) => src !== heroSrc);
-  // When the portrait is already the hero, don't show it twice.
-  const showPortrait = Boolean(chef.portrait) && chef.portrait !== heroSrc;
+
+  // First paragraph opens the page, the rest sits beside the portrait.
+  const [intro, ...story] = chef.bio.split(/\n\s*\n/);
+  const photos = (chef.gallery ?? []).filter((src) => src !== heroSrc);
+  let storyPhoto =
+    chef.portrait && chef.portrait !== heroSrc ? chef.portrait : undefined;
+  if (story.length && !storyPhoto) storyPhoto = photos.pop();
+  if (!story.length && storyPhoto) photos.splice(1, 0, storyPhoto);
+  const gallery = layoutGallery(photos);
+
+  const details: [string, React.ReactNode][] = [["Role", chef.role]];
+  if (chef.publishedAt) details.push(["Date", monthYear(chef.publishedAt)]);
+  if (chef.cuisine) details.push(["Cuisine", chef.cuisine]);
+  details.push([
+    "Contact",
+    <Link
+      key="contact"
+      href={`/contact?talent=${chef.slug}#contact-form`}
+      className="transition-colors hover:text-accent"
+    >
+      ↗ Contact them
+    </Link>,
+  ]);
 
   return (
-    <div className="pb-24">
-      <div className="relative">
-        <BackButton
-          fallbackHref="/talent"
-          ariaLabel="Back to all talent"
-          className="absolute left-4 top-4 z-10 flex h-9 w-9 items-center justify-center bg-white/90 text-ink transition-colors hover:bg-white"
-        />
-        <div
-          className={`relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/10] lg:aspect-auto lg:h-[88vh] ${
-            isLogo ? "bg-white" : "bg-divider"
-          }`}
-        >
-          {hero.src && (
-            <Image
-              src={hero.src}
-              alt={chef.name}
-              fill
-              priority
-              sizes="100vw"
-              className={
-                isLogo
-                  ? "object-contain p-[12%]"
-                  : `object-cover ${hero.crop ?? "object-center"}`
-              }
-            />
-          )}
-        </div>
-      </div>
-
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-divider px-[9px] py-6 sm:grid-cols-3">
-        <div>
-          <dt className="text-sm text-ink/40">Role</dt>
-          <dd className="mt-0.5 text-sm">{chef.role}</dd>
-        </div>
-        {chef.spaceTypePreferences.length > 0 && (
-          <div>
-            <dt className="text-sm text-ink/40">Looking for</dt>
-            <dd className="mt-0.5 text-sm">
-              {chef.spaceTypePreferences.join(", ")}
-            </dd>
+    <div className="[--nav:69px] lg:[--nav:57px]">
+      {/* The hero holds still while the rest of the page slides over it */}
+      <div
+        className={`sticky top-[var(--nav)] z-[1] flex h-[calc(80svh-var(--nav))] items-center justify-center overflow-hidden ${
+          isLogo ? "bg-white" : "bg-divider"
+        }`}
+      >
+        {hero.src && (
+          <Image
+            src={hero.src}
+            alt={isLogo ? `${chef.name} logo` : ""}
+            fill
+            priority
+            sizes="100vw"
+            className={
+              isLogo
+                ? "object-contain p-[12%]"
+                : `object-cover ${hero.crop ?? "object-center"}`
+            }
+          />
+        )}
+        {isLogo ? (
+          <h1 className="sr-only">{chef.name}</h1>
+        ) : (
+          <div
+            className={`relative z-10 px-[9px] text-center text-[#fafafa] mix-blend-difference ${display}`}
+          >
+            {chef.publishedAt && <p>{monthYear(chef.publishedAt)}</p>}
+            <p>{chef.role}</p>
+            <h1>{chef.name}</h1>
           </div>
         )}
-        <div>
-          <dt className="text-sm text-ink/40">Instagram</dt>
-          <dd className="mt-0.5 text-sm">
-            <a
-              href={chef.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-accent"
-            >
-              {instagramHandle(chef.instagram)}
-            </a>
-          </dd>
-        </div>
-      </dl>
-
-      <div className="px-[9px] pt-12 lg:pt-16">
-        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
-          {chef.name}
-        </h1>
       </div>
 
-      {showPortrait ? (
-        <section
-          className={`${section} grid gap-8 lg:grid-cols-2 lg:gap-x-[9px]`}
-        >
-          <div className="relative aspect-[3/4] w-full overflow-hidden bg-divider">
-            <Image
-              src={chef.portrait}
-              alt={chef.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="lg:sticky lg:top-32 lg:self-start lg:pl-10">
-            <p className={sectionLabel}>About</p>
-            <p className="mt-6 text-2xl font-medium leading-[1.2] tracking-tight sm:text-3xl">
-              <Stops>{chef.bio}</Stops>
+      <div className="relative z-[3] bg-background">
+        <section className="grid gap-x-6 gap-y-8 px-[9px] pt-2 lg:grid-cols-[66.6%_1fr] lg:gap-x-[8.9%]">
+          <div>
+            <dl className={`grid grid-cols-2 gap-x-6 gap-y-2 lg:grid-cols-4 ${small}`}>
+              {details.map(([term, value]) => (
+                <div key={term}>
+                  <dt className="text-ink/45">{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-lg font-bold leading-none tracking-[-0.015em] lg:text-[28px]">
+              {intro}
             </p>
           </div>
+          {chef.spaceTypePreferences.length > 0 && (
+            <div>
+              <p className={`text-ink/45 ${small}`}>Spaces</p>
+              <p className={small}>Looking for</p>
+              <ul className="mt-2 text-lg font-bold leading-none tracking-[-0.015em] lg:text-[28px]">
+                {chef.spaceTypePreferences.map((type) => (
+                  <li key={type}>{type}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
-      ) : (
-        <section className={section}>
-          <p className={sectionLabel}>About</p>
-          <p className="mt-6 text-3xl font-medium leading-[1.15] tracking-tight sm:text-4xl lg:text-5xl">
-            <Stops>{chef.bio}</Stops>
-          </p>
-        </section>
-      )}
 
-      {gallery.length > 0 && (
-        <div className="mt-24 flex flex-col gap-[9px]">
-          {galleryRows(gallery).map((row) =>
-            row.length === 2 ? (
-              <div
-                key={row[0]}
-                className="grid gap-[9px] px-[9px] sm:grid-cols-2"
-              >
-                {row.map((src) => (
-                  <div
-                    key={src}
-                    className="relative aspect-[3/4] w-full overflow-hidden bg-divider"
-                  >
-                    <Image
-                      src={src}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 100vw, 50vw"
-                      className="object-cover"
-                    />
-                  </div>
+        <div className="flex flex-col gap-16 pt-16 lg:gap-32 lg:pt-32">
+          <Single
+            photos={gallery.opener}
+            className={`aspect-[5/6] ${inset}`}
+            sizes="82vw"
+          />
+
+          {chef.statement && (
+            <p
+              className={`bg-[#0c0c0c] px-[9px] py-64 text-center text-[#fafafa] ${display}`}
+            >
+              <span className="mx-auto block max-w-[15em]">
+                <Stops>{chef.statement}</Stops>
+              </span>
+            </p>
+          )}
+
+          <Pair photos={gallery.pair} aspect="aspect-[589/806]" />
+          <Pair photos={gallery.secondPair} aspect="aspect-[589/618]" />
+          <Single
+            photos={gallery.bleed}
+            className="aspect-[1440/1109] w-full"
+            sizes="100vw"
+          />
+          <Single
+            photos={gallery.wide}
+            className={`aspect-[3/2] ${inset}`}
+            sizes="82vw"
+          />
+
+          {story.length > 0 && (
+            <section
+              className={`grid gap-[9px] lg:grid-cols-2 lg:items-center ${pairInset}`}
+            >
+              <div className="flex flex-col gap-[1em] text-lg font-bold leading-none lg:pr-8">
+                {story.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
+              {storyPhoto && (
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-divider">
+                  <Image
+                    src={storyPhoto}
+                    alt={storyPhoto === chef.portrait ? chef.name : ""}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 41vw"
+                    className="object-cover"
+                  />
+                </div>
+              )}
+            </section>
+          )}
+
+          {gallery.strip.length > 0 && <PhotoStrip photos={gallery.strip} />}
+
+          {gallery.rest.map((row) =>
+            row.length === 2 ? (
+              <Pair key={row[0]} photos={row} aspect="aspect-[589/695]" />
             ) : (
-              <div
+              <Single
                 key={row[0]}
-                className="relative aspect-[4/5] w-full overflow-hidden bg-divider sm:aspect-[16/9]"
-              >
-                <Image
-                  src={row[0]}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  className="object-cover"
-                />
-              </div>
+                photos={row}
+                className="aspect-[5/6] w-full"
+                sizes="100vw"
+              />
             )
           )}
         </div>
-      )}
 
-      {previousEvents.length > 0 && (
-        <section className={section}>
-          <p className={sectionLabel}>Previous Events</p>
-          <div className="mt-8 grid gap-[9px] sm:grid-cols-2">
-            {previousEvents.map((e) => (
-              <Link
-                key={e.slug}
-                href={`/events/${e.slug}`}
-                className="group block"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-divider">
-                  {e.images[0] && (
-                    <Image
-                      src={e.images[0]}
-                      alt={e.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  )}
-                </div>
-                <p className="mt-3 text-xl font-medium text-ink">{e.name}</p>
-                <p className="mt-1 text-sm font-medium text-ink/45">
-                  {e.suburb}, Melbourne
-                </p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+        <nav
+          aria-label="More from Blanked"
+          className={`grid gap-x-[9px] gap-y-12 py-32 lg:grid-cols-2 lg:py-[200px] ${inset}`}
+        >
+          {previousEvents.map((e) => (
+            <Card
+              key={e.slug}
+              heading="Previous event"
+              href={`/events/${e.slug}`}
+              image={e.images[0]}
+              tags={[e.suburb]}
+              date={e.date ? dotted(e.date) : ""}
+              name={e.name}
+              action="See event"
+              detail={`${e.suburb}, Melbourne`}
+              text={e.description}
+            />
+          ))}
+          {/* Keeps the profile cards on their own row after an odd event */}
+          {previousEvents.length % 2 === 1 && <div className="hidden lg:block" />}
+          {previous.slug !== next.slug && (
+            <Card {...profileCard("Previous profile", previous)} />
+          )}
+          {next.slug !== chef.slug && <Card {...profileCard("Next profile", next)} />}
+        </nav>
+      </div>
     </div>
   );
 }
