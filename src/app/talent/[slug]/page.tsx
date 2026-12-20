@@ -133,7 +133,7 @@ function Card(c: CardProps) {
             </p>
             <p>{c.detail}</p>
           </div>
-          <p className="col-span-2 line-clamp-2 lg:col-span-1">{c.text}</p>
+          <p className="col-span-2 line-clamp-2 self-start lg:col-span-1">{c.text}</p>
         </div>
       </Link>
     </div>
