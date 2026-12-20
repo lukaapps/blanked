@@ -128,8 +128,8 @@ function Card(c: CardProps) {
             <p>{c.name}</p>
           </div>
           <div>
-            <p className="text-ink/45 transition-colors group-hover:text-accent">
-              ↗ {c.action}
+            <p className="underline underline-offset-2 transition-colors group-hover:text-accent">
+              {c.action}
             </p>
             <p>{c.detail}</p>
           </div>
