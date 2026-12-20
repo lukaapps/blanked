@@ -195,9 +195,9 @@ export default async function TalentDetailPage({
     <Link
       key="contact"
       href={`/contact?talent=${chef.slug}#contact-form`}
-      className="transition-colors hover:text-accent"
+      className="underline underline-offset-2 transition-colors hover:text-accent"
     >
-      ↗ Contact them
+      Contact them
     </Link>,
   ]);
 
