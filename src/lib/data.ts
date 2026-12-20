@@ -72,7 +72,7 @@ async function localChefs(): Promise<Chef[]> {
 }
 
 const heroCrop = {
-  top: "object-top",
+  top: "object-[50%_18%]", // just below the edge, so heads sit inside the frame
   center: "object-center",
   bottom: "object-bottom",
 };

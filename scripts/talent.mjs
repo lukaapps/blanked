@@ -17,6 +17,9 @@
 //     "instagram": "@handle", "lookingFor": ["Restaurant"], "featured": false,
 //     "portrait": "portrait.jpg", "gallery": ["1.jpg", "2.jpg"],
 //     "hero": { "file": "hero.jpg", "kind": "photo", "focus": "center" } }
+//
+// For a hero of a person standing off-centre, add "centerX" (0 to 1, how far
+// across the photo they are) and the sides are evened up around them.
 
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
@@ -101,11 +104,14 @@ function readProfile(folder) {
     throw new Problem("hero.kind must be photo or logo");
   if (p.hero?.focus && !["top", "center", "bottom"].includes(p.hero.focus))
     throw new Problem("hero.focus must be top, center or bottom");
+  const x = p.hero?.centerX;
+  if (x !== undefined && !(typeof x === "number" && x > 0.2 && x < 0.8))
+    throw new Problem("hero.centerX must be a number between 0.2 and 0.8");
   return p;
 }
 
 // Upright, web-sized and stripped of metadata such as GPS location.
-async function processPhoto(folder, file, { logo = false, minSide = 0 } = {}) {
+async function processPhoto(folder, file, { logo = false, minSide = 0, centerX } = {}) {
   let source = path.resolve(folder, file);
   if (!fs.existsSync(source)) throw new Problem(`Photo not found: ${file}`);
   let temp;
@@ -114,7 +120,17 @@ async function processPhoto(folder, file, { logo = false, minSide = 0 } = {}) {
     execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "95", source, "--out", temp], { stdio: "ignore" });
     source = temp;
   }
-  const image = sharp(source)
+  let input = source;
+  if (centerX !== undefined) {
+    const upright = await sharp(source).rotate().toBuffer({ resolveWithObject: true });
+    const { width, height } = upright.info;
+    const half = Math.round(Math.min(centerX, 1 - centerX) * width);
+    input = await sharp(upright.data)
+      .extract({ left: Math.round(centerX * width) - half, top: 0, width: half * 2, height })
+      .png()
+      .toBuffer();
+  }
+  const image = sharp(input)
     .rotate()
     .resize({ width: maxSide, height: maxSide, fit: "inside", withoutEnlargement: true });
   const { data, info } = logo
@@ -143,6 +159,7 @@ async function processAll(folder, p) {
     out.hero = await processPhoto(folder, p.hero.file, {
       logo: p.hero.kind === "logo",
       minSide: p.hero.kind === "logo" ? 800 : 2000,
+      centerX: p.hero.centerX,
     });
   if (p.gallery) {
     out.gallery = [];
@@ -214,7 +231,7 @@ async function preview(folder) {
     fs.writeFileSync(path.join(dir, photo.name), photo.data);
     return `/talent-preview/${p.slug}/${photo.name}`;
   };
-  const crop = { top: "object-top", center: "object-center", bottom: "object-bottom" };
+  const crop = { top: "object-[50%_18%]", center: "object-center", bottom: "object-bottom" };
   const chef = {
     slug: p.slug,
     name: p.name,

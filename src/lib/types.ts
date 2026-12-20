@@ -75,7 +75,7 @@ export type Chef = {
   bio: string;
   quote: string;
   cuisine?: string;
-  statement?: string; // one short line, shown large on the profile
+  statement?: string; // one short line, not currently shown
   publishedAt?: string; // ISO date the profile went live
   portrait: string; // 3:4
   hero?: TalentHero; // falls back to the first gallery photo, then the portrait

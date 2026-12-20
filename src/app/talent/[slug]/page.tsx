@@ -56,6 +56,10 @@ function layoutGallery(photos: string[]) {
   return { opener, pair, bleed, strip, secondPair, wide, rest };
 }
 
+// The hero can be a copy of a photo cropped around the person. The two share a
+// name and differ only in the hash the upload tool adds.
+const photoId = (src = "") => src.replace(/-[0-9a-f]{8}\.\w+$/, "");
+
 function Single({
   photos,
   className,
@@ -172,9 +176,13 @@ export default async function TalentDetailPage({
 
   // First paragraph opens the page, the rest sits beside the portrait.
   const [intro, ...story] = chef.bio.split(/\n\s*\n/);
-  const photos = (chef.gallery ?? []).filter((src) => src !== heroSrc);
+  const photos = (chef.gallery ?? []).filter(
+    (src) => photoId(src) !== photoId(heroSrc)
+  );
   let storyPhoto =
-    chef.portrait && chef.portrait !== heroSrc ? chef.portrait : undefined;
+    chef.portrait && photoId(chef.portrait) !== photoId(heroSrc)
+      ? chef.portrait
+      : undefined;
   if (story.length && !storyPhoto) storyPhoto = photos.pop();
   if (!story.length && storyPhoto) photos.splice(1, 0, storyPhoto);
   const gallery = layoutGallery(photos);
@@ -197,7 +205,7 @@ export default async function TalentDetailPage({
     <div className="[--nav:69px] lg:[--nav:57px]">
       {/* The hero holds still while the rest of the page slides over it */}
       <div
-        className={`sticky top-[var(--nav)] z-[1] flex h-[calc(80svh-var(--nav))] items-center justify-center overflow-hidden ${
+        className={`sticky top-[var(--nav)] z-[1] flex h-[calc(80svh-var(--nav))] items-end justify-center overflow-hidden ${
           isLogo ? "bg-white" : "bg-divider"
         }`}
       >
@@ -218,13 +226,12 @@ export default async function TalentDetailPage({
         {isLogo ? (
           <h1 className="sr-only">{chef.name}</h1>
         ) : (
-          <div
-            className={`relative z-10 px-[9px] text-center text-[#fafafa] mix-blend-difference ${display}`}
+          // Sits low so it doesn't cover a face
+          <h1
+            className={`relative z-10 px-[9px] pb-[calc((80svh-var(--nav))*0.18)] text-center text-[#fafafa] ${display}`}
           >
-            {chef.publishedAt && <p>{monthYear(chef.publishedAt)}</p>}
-            <p>{chef.role}</p>
-            <h1>{chef.name}</h1>
-          </div>
+            <Stops>{`${chef.name}.`}</Stops>
+          </h1>
         )}
       </div>
 
@@ -262,16 +269,6 @@ export default async function TalentDetailPage({
             className={`aspect-[5/6] ${inset}`}
             sizes="82vw"
           />
-
-          {chef.statement && (
-            <p
-              className={`bg-[#0c0c0c] px-[9px] py-64 text-center text-[#fafafa] ${display}`}
-            >
-              <span className="mx-auto block max-w-[15em]">
-                <Stops>{chef.statement}</Stops>
-              </span>
-            </p>
-          )}
 
           <Pair photos={gallery.pair} aspect="aspect-[589/806]" />
           <Pair photos={gallery.secondPair} aspect="aspect-[589/618]" />

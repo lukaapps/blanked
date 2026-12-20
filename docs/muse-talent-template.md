@@ -29,8 +29,6 @@ Research one person or brand and fill in the profile below. One file per person,
 
 **Cuisine:** [One to three words, e.g. Modern Australian. For drinks people, what they pour, e.g. Natural wine]
 
-**Statement:** [One plain line of three to seven words that sums them up, based on facts below. Shown very large. Not a quote]
-
 **Instagram:** [@handle. For our records, not shown on the profile]
 
 **Bio:**
