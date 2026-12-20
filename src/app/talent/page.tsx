@@ -11,6 +11,9 @@ export const metadata = {
     "The people behind Melbourne's pop-ups. Meet the hospitality chefs behind Blanked.",
 };
 
+// Whose photo comes first in the portrait column; the rest follow by name
+const leadPortrait = "lorenzo-princigalli";
+
 const label =
  "text-sm font-semibold text-ink/40";
 const statement =
@@ -19,7 +22,10 @@ const bodyText = "text-base font-light leading-relaxed text-ink/70";
 
 export default async function TalentPage() {
   const chefs = await getChefs();
-  const featured = chefs.filter((c) => c.featured && c.portrait).slice(0, 3);
+  const featured = chefs
+    .filter((c) => c.featured && c.portrait)
+    .sort((a, b) => Number(b.slug === leadPortrait) - Number(a.slug === leadPortrait))
+    .slice(0, 3);
 
   return (
     <div className="pb-24">
